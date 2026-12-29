@@ -10,6 +10,7 @@ import androidx.car.app.AppManager
 import androidx.car.app.CarContext
 import androidx.car.app.SurfaceCallback
 import androidx.car.app.SurfaceContainer
+import androidx.core.graphics.toColorInt
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.example.domain.model.GeoPoint
@@ -153,13 +154,13 @@ class CarMapSurfaceRenderer(
 
     private fun drawMapScene(canvas: Canvas, width: Float, height: Float) {
         val isDark = carContext.isDarkMode
-        val bgColor = if (isDark) Color.parseColor("#080B12") else Color.parseColor("#E7EFF8")
-        val gridColor = if (isDark) Color.parseColor("#16253A") else Color.parseColor("#C2D3E6")
-        val neonPrimary = if (isDark) Color.parseColor("#00F0FF") else Color.parseColor("#005FD6")
-        val altColor = if (isDark) Color.parseColor("#4A607A") else Color.parseColor("#7D92A8")
-        val emerald = Color.parseColor("#00E676")
-        val amber = Color.parseColor("#FFB300")
-        val crimson = Color.parseColor("#FF3D5A")
+        val bgColor = if (isDark) "#080B12".toColorInt() else "#E7EFF8".toColorInt()
+        val gridColor = if (isDark) "#16253A".toColorInt() else "#C2D3E6".toColorInt()
+        val neonPrimary = if (isDark) "#00F0FF".toColorInt() else "#005FD6".toColorInt()
+        val altColor = if (isDark) "#4A607A".toColorInt() else "#7D92A8".toColorInt()
+        val emerald = "#00E676".toColorInt()
+        val amber = "#FFB300".toColorInt()
+        val crimson = "#FF3D5A".toColorInt()
 
         canvas.drawColor(bgColor)
 

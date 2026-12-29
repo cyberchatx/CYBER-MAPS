@@ -1,5 +1,6 @@
 package com.example
 
+import android.annotation.SuppressLint
 import android.content.Context
 import androidx.room.Room
 import com.example.data.local.CyberMapsDatabase
@@ -15,6 +16,7 @@ object CyberMapsContainer {
     @Volatile
     private var databaseInstance: CyberMapsDatabase? = null
 
+    @SuppressLint("StaticFieldLeak") // hält ausschließlich applicationContext
     @Volatile
     private var settingsInstance: SettingsStore? = null
 

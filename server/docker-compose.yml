@@ -3,17 +3,23 @@ services:
     image: ghcr.io/gis-ops/docker-valhalla/valhalla:latest
     container_name: cybermaps-valhalla
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     environment:
-      - tile_urls=${VALHALLA_TILE_URLS:-https://download.geofabrik.de/europe/dach-latest.osm.pbf}
+      # DACH-Start (DE, AT, CH) – über .env auf Europa erweiterbar
+      - tile_urls=${VALHALLA_TILE_URLS:-https://download.geofabrik.de/europe/germany-latest.osm.pbf https://download.geofabrik.de/europe/austria-latest.osm.pbf https://download.geofabrik.de/europe/switzerland-latest.osm.pbf}
       - use_tiles_ignore_pbf=True
       - build_elevation=True
       - build_admins=True
       - build_time_zones=True
+      - build_tar=True
       - serve_tiles=True
       - force_rebuild=${VALHALLA_FORCE_REBUILD:-False}
       - server_threads=${VALHALLA_THREADS:-4}
     volumes:
       - ./data/valhalla:/custom_files
+    networks:
+      - cybermaps_internal
     expose:
       - "8002"
     healthcheck:
@@ -21,6 +27,11 @@ services:
       interval: 30s
       timeout: 5s
       retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: ${VALHALLA_MEMORY_LIMIT:-12g}
     logging:
       driver: "json-file"
       options:
@@ -31,13 +42,17 @@ services:
     image: rtuszik/photon-docker:latest
     container_name: cybermaps-photon
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     environment:
-      - UPDATE_STRATEGY=PARALLEL
+      - UPDATE_STRATEGY=${PHOTON_UPDATE_STRATEGY:-PARALLEL}
       - REGION=${PHOTON_REGION:-europe}
       - COUNTRIES=${PHOTON_COUNTRIES:-de,at,ch}
-      - JAVA_PARAMS=-Xmx6g
+      - JAVA_PARAMS=${PHOTON_JAVA_PARAMS:--Xmx6g}
     volumes:
       - ./data/photon:/photon/data
+    networks:
+      - cybermaps_internal
     expose:
       - "2322"
     healthcheck:
@@ -45,6 +60,11 @@ services:
       interval: 30s
       timeout: 5s
       retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: ${PHOTON_MEMORY_LIMIT:-8g}
     logging:
       driver: "json-file"
       options:
@@ -55,6 +75,8 @@ services:
     image: nginx:1.27-alpine
     container_name: cybermaps-proxy
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     depends_on:
       valhalla:
         condition: service_healthy
@@ -66,28 +88,142 @@ services:
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./certs:/etc/nginx/certs:ro
+      - ./data/certbot/www:/var/www/certbot:ro
+    networks:
+      - cybermaps_internal
+      - cybermaps_edge
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/health || exit 1"]
       interval: 15s
       timeout: 3s
       retries: 3
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "2"
 
-  prometheus:
-    image: prom/prometheus:v2.54.1
-    container_name: cybermaps-prometheus
-    restart: unless-stopped
-    command:
-      - "--config.file=/etc/prometheus/prometheus.yml"
-      - "--storage.tsdb.retention.time=14d"
+  # Optionales automatisches Let's-Encrypt-Zertifikat (--profile letsencrypt)
+  certbot:
+    image: certbot/certbot:v3.0.1
+    container_name: cybermaps-certbot
+    profiles:
+      - letsencrypt
     volumes:
-      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - ./data/prometheus:/prometheus
+      - ./certs:/etc/letsencrypt
+      - ./data/certbot/www:/var/www/certbot
+    entrypoint: >
+      /bin/sh -c "trap exit TERM;
+      while :; do
+        certbot renew --webroot -w /var/www/certbot --quiet;
+        sleep 12h & wait $${!};
+      done"
+    networks:
+      - cybermaps_edge
+
+  nginx-exporter:
+    image: nginx/nginx-prometheus-exporter:1.3.0
+    container_name: cybermaps-nginx-exporter
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      proxy:
+        condition: service_healthy
+    command:
+      - "--nginx.scrape-uri=http://proxy:8080/nginx_status"
+    networks:
+      - cybermaps_internal
     expose:
-      - "9090"
+      - "9113"
+
+  blackbox-exporter:
+    image: prom/blackbox-exporter:v0.25.0
+    container_name: cybermaps-blackbox-exporter
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    command:
+      - "--config.file=/etc/blackbox_exporter/config.yml"
+    volumes:
+      - ./monitoring/blackbox.yml:/etc/blackbox_exporter/config.yml:ro
+    networks:
+      - cybermaps_internal
+    expose:
+      - "9115"
 
   node-exporter:
     image: prom/node-exporter:v1.8.2
     container_name: cybermaps-node-exporter
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    command:
+      - "--path.rootfs=/host"
+    volumes:
+      - /:/host:ro,rslave
+    networks:
+      - cybermaps_internal
     expose:
       - "9100"
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: cybermaps-prometheus
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=${PROMETHEUS_RETENTION:-14d}"
+      - "--web.enable-lifecycle"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - ./data/prometheus:/prometheus
+    networks:
+      - cybermaps_internal
+    expose:
+      - "9090"
+    ports:
+      # Nur lokal erreichbar (Zugriff per SSH-Tunnel oder VPN)
+      - "127.0.0.1:9090:9090"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9090/-/healthy || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  grafana:
+    image: grafana/grafana:11.3.1
+    container_name: cybermaps-grafana
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:?Bitte GRAFANA_ADMIN_PASSWORD in server/.env setzen}
+      - GF_ANALYTICS_REPORTING_ENABLED=false
+      - GF_ANALYTICS_CHECK_FOR_UPDATES=false
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_LOG_LEVEL=warn
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - ./data/grafana:/var/lib/grafana
+    networks:
+      - cybermaps_internal
+    ports:
+      # Nur lokal erreichbar (Zugriff per SSH-Tunnel oder VPN)
+      - "127.0.0.1:3000:3000"
+
+networks:
+  cybermaps_edge:
+    driver: bridge
+  cybermaps_internal:
+    driver: bridge
+    internal: false

@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: cyber-maps-x
+    orgId: 1
+    folder: Cyber Maps X
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 60
+    options:
+      path: /var/lib/grafana/dashboards

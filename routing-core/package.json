@@ -1,0 +1,14 @@
+{
+  "name": "@cyber-maps-x/routing-core",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Strikte TypeScript-Fahrzeugprofil-Verwaltung und Valhalla-Lkw-Routing-Absicherung für Cyber Maps X™",
+  "scripts": {
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

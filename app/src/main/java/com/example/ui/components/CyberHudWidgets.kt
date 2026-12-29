@@ -205,8 +205,8 @@ fun TurnInstructionBanner(
 fun SafetyNoticeStrip(
     text: String,
     accent: Color,
-    icon: ImageVector = Icons.Filled.Warning,
     modifier: Modifier = Modifier,
+    icon: ImageVector = Icons.Filled.Warning,
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),

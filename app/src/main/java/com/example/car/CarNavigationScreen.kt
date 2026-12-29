@@ -127,7 +127,7 @@ class CarNavigationScreen(
                     .setText("Kartendaten können lückenhaft sein – Verkehrsschilder haben Vorrang.")
                     .setImage(
                         CarIcon.Builder(
-                            IconCompat.createWithResource(carContext, R.drawable.ic_launcher_foreground)
+                            IconCompat.createWithResource(carContext, R.drawable.ic_car_brand_mark)
                         ).build()
                     )
                     .build()

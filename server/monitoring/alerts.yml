@@ -1,0 +1,56 @@
+groups:
+  - name: cyber_maps_x_services
+    rules:
+      - alert: ValhallaDown
+        expr: probe_success{instance=~".*valhalla.*"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Valhalla Lkw-Routing nicht erreichbar"
+          description: "Der Valhalla-Dienst antwortet seit über 2 Minuten nicht auf /status."
+
+      - alert: PhotonDown
+        expr: probe_success{instance=~".*photon.*"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Photon Suche (DACH) nicht erreichbar"
+          description: "Der Photon-Geocoder antwortet seit über 2 Minuten nicht."
+
+      - alert: ProxyDown
+        expr: probe_success{instance=~".*proxy.*"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Nginx HTTPS Reverse Proxy nicht erreichbar"
+          description: "Der Reverse Proxy ist über /health nicht erreichbar."
+
+      - alert: TlsCertificateExpiringSoon
+        expr: probe_ssl_earliest_cert_expiry - time() < 86400 * 14
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "TLS-Zertifikat läuft bald ab"
+          description: "Das HTTPS-Zertifikat auf {{ $labels.instance }} läuft in weniger als 14 Tagen ab."
+
+      - alert: HighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) > 0.90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Hohe RAM-Auslastung (> 90 %)"
+          description: "Die Speicherauslastung auf dem Navigationsserver liegt über 90 %."
+
+      - alert: LowDiskSpace
+        expr: (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) < 0.15
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Wenig freier Speicherplatz (< 15 %)"
+          description: "Auf dem Root-Volume sind weniger als 15 % Speicher frei (OSM-Tiles prüfen)."

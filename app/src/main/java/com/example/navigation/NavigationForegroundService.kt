@@ -73,7 +73,7 @@ class NavigationForegroundService : Service() {
         )
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_car_brand_mark)
             .setContentTitle(title)
             .setContentText(body)
             .setOngoing(true)

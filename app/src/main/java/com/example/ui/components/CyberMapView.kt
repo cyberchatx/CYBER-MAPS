@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.graphics.toColorInt
 import com.example.domain.model.ComputedRoute
 import com.example.domain.model.ServerConfig
 import com.example.domain.model.TruckPoi
@@ -72,7 +73,7 @@ fun CyberMapView(
                 modifier = Modifier.fillMaxSize(),
                 factory = { ctx ->
                     WebView(ctx).apply {
-                        setBackgroundColor(android.graphics.Color.parseColor("#080B12"))
+                        setBackgroundColor("#080B12".toColorInt())
                         settings.javaScriptEnabled = true
                         settings.domStorageEnabled = true
                         settings.cacheMode = WebSettings.LOAD_DEFAULT
@@ -214,7 +215,10 @@ fun CyberMapView(
 
     DisposableEffect(Unit) {
         onDispose {
-            webViewRef?.destroy()
+            runCatching {
+                webViewRef?.stopLoading()
+                webViewRef?.destroy()
+            }
             webViewRef = null
         }
     }

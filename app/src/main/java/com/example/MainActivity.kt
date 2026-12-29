@@ -1,7 +1,9 @@
 package com.example
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -24,6 +26,7 @@ import com.example.ui.screens.SearchAndRouteScreen
 import com.example.ui.screens.SettingsAndAttributionsScreen
 import com.example.ui.screens.VehicleProfilesScreen
 import com.example.ui.theme.CyberMapsXTheme
+import kotlinx.coroutines.flow.MutableStateFlow
 
 object CyberRoutes {
     const val ROUTE_MAP = "map_navigation"
@@ -33,9 +36,19 @@ object CyberRoutes {
 }
 
 class MainActivity : ComponentActivity() {
+    private val pendingGeoUri = MutableStateFlow<Uri?>(null)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        intent.data?.takeIf { it.scheme == "geo" }?.let { pendingGeoUri.value = it }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        intent?.data?.takeIf { it.scheme == "geo" }?.let { pendingGeoUri.value = it }
 
         val repository = CyberMapsContainer.getRepository(this)
         setContent {
@@ -43,6 +56,7 @@ class MainActivity : ComponentActivity() {
                 factory = CyberMapsViewModelFactory(applicationContext, repository)
             )
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            val geoUri by pendingGeoUri.collectAsStateWithLifecycle()
 
             val permissionLauncher = rememberLauncherForActivityResult(
                 contract = ActivityResultContracts.RequestMultiplePermissions()
@@ -52,29 +66,30 @@ class MainActivity : ComponentActivity() {
                 viewModel.onLocationPermissionResult(fineGranted || coarseGranted)
             }
 
-            LaunchedEffect(Unit) {
-                val uri = intent?.data
-                if (uri != null && uri.scheme == "geo") {
-                    val coords = uri.schemeSpecificPart.substringBefore('?').split(',')
-                    if (coords.size >= 2) {
-                        val lat = coords[0].toDoubleOrNull()
-                        val lon = coords[1].toDoubleOrNull()
-                        if (lat != null && lon != null) {
-                            val label = uri.getQueryParameter("q")
-                                ?.substringAfter('(')?.substringBefore(')')
-                                ?.ifBlank { null } ?: "Sprachziel"
-                            viewModel.selectDestination(
-                                com.example.domain.model.SearchResult(
-                                    id = "geo_${System.currentTimeMillis()}",
-                                    title = label,
-                                    subtitle = "Navigationsziel",
-                                    location = com.example.domain.model.GeoPoint(lat, lon),
-                                )
+            LaunchedEffect(geoUri) {
+                val uri = geoUri ?: return@LaunchedEffect
+                val coords = uri.schemeSpecificPart.substringBefore('?').split(',')
+                if (coords.size >= 2) {
+                    val lat = coords[0].toDoubleOrNull()
+                    val lon = coords[1].toDoubleOrNull()
+                    if (lat != null && lon != null) {
+                        val label = uri.getQueryParameter("q")
+                            ?.substringAfter('(')?.substringBefore(')')
+                            ?.ifBlank { null } ?: "Sprachziel"
+                        viewModel.selectDestination(
+                            com.example.domain.model.SearchResult(
+                                id = "geo_${System.currentTimeMillis()}",
+                                title = label,
+                                subtitle = "Navigationsziel",
+                                location = com.example.domain.model.GeoPoint(lat, lon),
                             )
-                        }
+                        )
                     }
                 }
+                pendingGeoUri.value = null
+            }
 
+            LaunchedEffect(Unit) {
                 val hasFine = ContextCompat.checkSelfPermission(
                     this@MainActivity,
                     Manifest.permission.ACCESS_FINE_LOCATION,

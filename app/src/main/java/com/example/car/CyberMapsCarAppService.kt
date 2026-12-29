@@ -1,8 +1,10 @@
 package com.example.car
 
+import android.annotation.SuppressLint
 import android.content.pm.ApplicationInfo
 import androidx.car.app.CarAppService
 import androidx.car.app.Session
+import androidx.car.app.SessionInfo
 import androidx.car.app.validation.HostValidator
 
 /**
@@ -12,6 +14,9 @@ import androidx.car.app.validation.HostValidator
  */
 class CyberMapsCarAppService : CarAppService() {
 
+    // hosts_allowlist_sample ist in androidx.car.app:1.7.0 als privat markiert,
+    // enthält aber die offiziellen Google-Auto-Signatur-Hashes für Release-Builds.
+    @SuppressLint("PrivateResource")
     override fun createHostValidator(): HostValidator {
         val isDebuggable = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
         return if (isDebuggable) {
@@ -23,5 +28,5 @@ class CyberMapsCarAppService : CarAppService() {
         }
     }
 
-    override fun onCreateSession(): Session = CyberMapsCarSession()
+    override fun onCreateSession(sessionInfo: SessionInfo): Session = CyberMapsCarSession()
 }
