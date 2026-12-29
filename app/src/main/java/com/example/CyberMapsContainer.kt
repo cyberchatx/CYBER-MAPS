@@ -21,6 +21,10 @@ object CyberMapsContainer {
     @Volatile
     private var repositoryInstance: CyberMapsRepository? = null
 
+    val navigationHub: com.example.navigation.NavigationStateHub by lazy {
+        com.example.navigation.NavigationStateHub()
+    }
+
     fun getDatabase(context: Context): CyberMapsDatabase {
         return databaseInstance ?: synchronized(this) {
             databaseInstance ?: Room.databaseBuilder(

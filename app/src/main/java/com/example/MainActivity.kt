@@ -53,6 +53,28 @@ class MainActivity : ComponentActivity() {
             }
 
             LaunchedEffect(Unit) {
+                val uri = intent?.data
+                if (uri != null && uri.scheme == "geo") {
+                    val coords = uri.schemeSpecificPart.substringBefore('?').split(',')
+                    if (coords.size >= 2) {
+                        val lat = coords[0].toDoubleOrNull()
+                        val lon = coords[1].toDoubleOrNull()
+                        if (lat != null && lon != null) {
+                            val label = uri.getQueryParameter("q")
+                                ?.substringAfter('(')?.substringBefore(')')
+                                ?.ifBlank { null } ?: "Sprachziel"
+                            viewModel.selectDestination(
+                                com.example.domain.model.SearchResult(
+                                    id = "geo_${System.currentTimeMillis()}",
+                                    title = label,
+                                    subtitle = "Navigationsziel",
+                                    location = com.example.domain.model.GeoPoint(lat, lon),
+                                )
+                            )
+                        }
+                    }
+                }
+
                 val hasFine = ContextCompat.checkSelfPermission(
                     this@MainActivity,
                     Manifest.permission.ACCESS_FINE_LOCATION,

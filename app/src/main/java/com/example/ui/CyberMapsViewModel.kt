@@ -145,6 +145,57 @@ class CyberMapsViewModel(
                 }
             }
         }
+        viewModelScope.launch {
+            _uiState.collect { state ->
+                com.example.CyberMapsContainer.navigationHub.update {
+                    it.copy(
+                        activeProfile = state.activeProfile,
+                        primaryRoute = state.primaryRoute,
+                        alternateRoutes = state.alternateRoutes,
+                        truckPois = state.truckPois,
+                        gpsState = state.gpsState,
+                        currentManeuver = state.currentManeuver,
+                        distanceToManeuverMeters = state.distanceToManeuverMeters,
+                        remainingDurationSeconds = state.remainingDurationSeconds,
+                        isNavigating = state.isNavigating,
+                        isOnline = state.isOnline,
+                        hasGpsSignal = state.hasGpsSignal,
+                        isSimulatingGps = state.isSimulatingGps,
+                        restState = state.restState,
+                        lastError = state.routingError,
+                        ttsEnabled = state.serverConfig.ttsEnabled,
+                    )
+                }
+            }
+        }
+        viewModelScope.launch {
+            com.example.CyberMapsContainer.navigationHub.commands.collect { cmd ->
+                when (cmd) {
+                    com.example.navigation.CarCommand.StopNavigation -> stopNavigation()
+                    com.example.navigation.CarCommand.StartNavigation -> confirmAndStartNavigation()
+                    com.example.navigation.CarCommand.ToggleTts -> toggleTts()
+                    com.example.navigation.CarCommand.EnableAutoDriveSimulation -> {
+                        val route = _uiState.value.primaryRoute
+                        if (route != null) {
+                            confirmAndStartNavigation()
+                            startGpsSimulation(route)
+                        }
+                    }
+                    is com.example.navigation.CarCommand.ActivateProfile -> activateVehicleProfile(cmd.profileId)
+                    is com.example.navigation.CarCommand.NavigateToPoint -> {
+                        selectDestination(
+                            SearchResult(
+                                id = "car_${System.currentTimeMillis()}",
+                                title = cmd.label,
+                                subtitle = "Android Auto Ziel",
+                                location = cmd.location,
+                            )
+                        )
+                        calculateRoute()
+                    }
+                }
+            }
+        }
         refreshNetworkStatus()
     }
 
