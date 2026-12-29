@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Cyber Maps X</string>
+    <string name="brand_title">Cyber Maps X™</string>
+    <string name="notif_channel_nav_name">Aktive Navigation</string>
+    <string name="notif_channel_nav_desc">Laufende Abbiegehinweise und GPS-Standortdienst im Hintergrund</string>
+    <string name="notif_action_stop">Navigation beenden</string>
+    <string name="disclaimer_short">Kartendaten können lückenhaft sein – Verkehrsschilder haben stets Vorrang.</string>
+    <string name="rest_disclaimer">Nur Assistenzhinweis – ersetzt keinen gesetzlichen Tachographen.</string>
+    <string name="gdpr_notice">DSGVO: Alle Standortdaten, Profile und Favoriten verbleiben ausschließlich lokal auf Ihrem Gerät. Keine Werbung, kein Tracking, keine Standort-Logs auf Servern.</string>
+    <string name="driving_input_blocked">Keine Texteingabe während der Fahrt – Sicherheit hat Vorrang.</string>
+    <string name="no_gps_title">Kein GPS-Signal</string>
+    <string name="no_gps_body">Standortbestimmung nicht verfügbar. Bitte GPS aktivieren oder Standortfreigabe erteilen.</string>
+    <string name="no_network_title">Kein Netzwerk</string>
+    <string name="no_network_body">Offline-Modus aktiv. Eine bereits geladene Route bleibt inkl. Abbiegehinweisen vollständig nutzbar.</string>
+    <string name="server_error_title">Routing-Server nicht erreichbar</string>
+    <string name="truck_profile_incomplete">Lkw-Profil unvollständig – keine Lkw-Route ohne alle Pflichtangaben.</string>
+    <string name="no_truck_route_found">Keine zulässige Lkw-Route für dieses Fahrzeugprofil gefunden. Sicherheitsregel: Es erfolgt kein Ausweichen auf Pkw-Routing und keine Lockerung der Maße.</string>
+</resources>

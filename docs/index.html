@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cyber Maps X™ – 3D-Navigation für Pkw & Lkw (APK Download)</title>
+  <meta name="description" content="Kostenlose, werbefreie 3D-Navigations-App für Pkw und Lkw auf Deutsch – ohne Tracking, ohne Abos. Mit Valhalla-Lkw-Routing, OpenFreeMap & Mapterhorn-Gelände." />
+  <meta name="theme-color" content="#080B12" />
+  <link rel="icon" type="image/png" href="./assets/cyber_maps_x_logo.png" />
+  <style>
+    :root {
+      --bg: #05080F;
+      --surface: #0D1422;
+      --surface-elevated: #131D30;
+      --border: #1F324D;
+      --cyan: #00F0FF;
+      --emerald: #00E676;
+      --amber: #FFB300;
+      --crimson: #FF3D5A;
+      --text: #F2F7FF;
+      --muted: #8FA6C4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(ellipse 900px 460px at 50% -10%, rgba(0, 240, 255, 0.16), transparent 70%),
+        radial-gradient(ellipse 600px 360px at 90% 10%, rgba(255, 179, 0, 0.08), transparent 70%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(31, 50, 77, 0.7);
+      margin-bottom: 40px;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      font-size: 1rem;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+    }
+
+    .badge-free {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--emerald);
+      border: 1px solid rgba(0, 230, 118, 0.45);
+      background: rgba(0, 230, 118, 0.1);
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 12px 0 36px;
+    }
+
+    .logo-frame {
+      width: 184px;
+      height: 184px;
+      margin: 0 auto 24px;
+      border-radius: 38px;
+      overflow: hidden;
+      background: #000000;
+      border: 2px solid rgba(0, 240, 255, 0.45);
+      box-shadow:
+        0 0 38px rgba(0, 240, 255, 0.22),
+        0 18px 42px rgba(0, 0, 0, 0.7);
+    }
+
+    .logo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+      background: linear-gradient(120deg, #FFFFFF 0%, #8AEFFF 55%, #00F0FF 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: clamp(1rem, 2.2vw, 1.18rem);
+      color: var(--muted);
+      max-width: 680px;
+      margin: 0 auto 30px;
+    }
+
+    .cta-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: linear-gradient(135deg, #00F0FF 0%, #00B8D4 100%);
+      color: #041019;
+      font-weight: 800;
+      font-size: 1.12rem;
+      text-decoration: none;
+      padding: 16px 32px;
+      border-radius: 16px;
+      min-height: 58px;
+      min-width: 280px;
+      box-shadow: 0 0 28px rgba(0, 240, 255, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 38px rgba(0, 240, 255, 0.55);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(13, 20, 34, 0.85);
+      transition: border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--cyan);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin: 24px auto 0;
+      max-width: 740px;
+    }
+
+    .meta-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      text-align: left;
+    }
+
+    .meta-chip .label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .meta-chip .value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--cyan);
+      margin-top: 2px;
+      word-break: break-all;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      margin-top: 22px;
+    }
+
+    .card h2 {
+      font-size: 1.2rem;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .safety-banner {
+      background: rgba(255, 179, 0, 0.1);
+      border: 1px solid rgba(255, 179, 0, 0.55);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-top: 22px;
+      font-size: 0.92rem;
+    }
+
+    .safety-banner strong {
+      color: var(--amber);
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+    }
+
+    .feature-item {
+      background: var(--surface-elevated);
+      border: 1px solid rgba(31, 50, 77, 0.8);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .feature-item h3 {
+      font-size: 0.98rem;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+
+    .feature-item p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .steps {
+      list-style: none;
+      counter-reset: step;
+      display: grid;
+      gap: 12px;
+    }
+
+    .steps li {
+      counter-increment: step;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+
+    .steps li::before {
+      content: counter(step);
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(0, 240, 255, 0.15);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hash-box {
+      margin-top: 12px;
+      background: #070B13;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+      word-break: break-all;
+    }
+
+    .attributions {
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: grid;
+      gap: 4px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 38px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(31, 50, 77, 0.6);
+    }
+
+    @media (max-width: 600px) {
+      header {
+        flex-direction: column;
+        gap: 10px;
+        align-items: flex-start;
+      }
+      .btn-primary {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand-pill">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Cyber Maps X™</span>
+      </div>
+      <div class="badge-free">0 € · Keine Werbung · Kein Tracking</div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="logo-frame">
+          <img src="./assets/cyber_maps_x_logo.png" alt="Cyber Maps X Logo" />
+        </div>
+        <h1>Cyber Maps X™</h1>
+        <p class="subtitle">
+          3D-Navigation für Pkw und Lkw auf Deutsch. Mit echtem Valhalla-Lkw-Routing,
+          OpenFreeMap-Vektorkarten, Mapterhorn-3D-Gelände, Offline-Route und streng lokaler DSGVO-Datenhaltung.
+        </p>
+
+        <div class="cta-box">
+          <a class="btn-primary" id="download-btn" href="./CyberMapsX.apk" download="CyberMapsX.apk">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            APK herunterladen (Android)
+          </a>
+          <a class="btn-secondary" id="release-link" href="https://github.com/" target="_blank" rel="noopener noreferrer">
+            Alle Builds &amp; GitHub Releases anzeigen
+          </a>
+        </div>
+
+        <div class="meta-grid">
+          <div class="meta-chip">
+            <div class="label">Version</div>
+            <div class="value" id="meta-version">1.0.0</div>
+          </div>
+          <div class="meta-chip">
+            <div class="label">Android</div>
+            <div class="value">ab 7.0 (API 24+)</div>
+          </div>
+          <div class="meta-chip">
+            <div class="label">Dateigröße</div>
+            <div class="value" id="meta-size">wird geladen…</div>
+          </div>
+          <div class="meta-chip">
+            <div class="label">Build-Datum</div>
+            <div class="value" id="meta-date">GitHub Actions</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="safety-banner">
+        <strong>Wichtiger Sicherheitshinweis:</strong> Kartendaten können lückenhaft sein – Verkehrsschilder und Brückenbeschilderung haben stets Vorrang. Der 4,5-Std.-Pausenhinweis dient nur als Orientierungshilfe und ersetzt keinen gesetzlichen Tachographen.
+      </div>
+
+      <section class="card">
+        <h2>So installierst du die APK</h2>
+        <ol class="steps">
+          <li>Tippe oben auf <strong>„APK herunterladen (Android)“</strong> und warte, bis <code>CyberMapsX.apk</code> vollständig geladen ist.</li>
+          <li>Öffne die heruntergeladene Datei in deinen Downloads oder über die Browser-Benachrichtigung.</li>
+          <li>Erlaube einmalig <strong>„Installation aus unbekannten Quellen“</strong> für deinen Browser bzw. Dateimanager.</li>
+          <li>Bestätige <strong>„Installieren“</strong>, starte <strong>Cyber Maps X™</strong> und erteile die Standortfreigabe für die GPS-Navigation.</li>
+        </ol>
+        <div class="hash-box" id="meta-sha">
+          SHA-256-Prüfsumme: wird nach dem automatischen GitHub-Build angezeigt.
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Funktionen &amp; Sicherheitsregeln</h2>
+        <div class="features">
+          <div class="feature-item">
+            <h3>Sicheres Lkw-Routing</h3>
+            <p>Valhalla <code>truck</code>-Profil mit Höhe, Breite, Länge, Gewicht, Achslast, Achszahl, ADR/Gefahrgut und Höchstgeschwindigkeit. Kein stiller Rückfall auf Pkw-Routing.</p>
+          </div>
+          <div class="feature-item">
+            <h3>3D-Karte &amp; Gelände</h3>
+            <p>MapLibre GL JS mit OpenFreeMap-Vektorkarten (Tag/Nacht), Mapterhorn-3D-Gelände, 3D-Gebäuden und Offline-Vektor-Fallback.</p>
+          </div>
+          <div class="feature-item">
+            <h3>Live-Navigation &amp; Sprachausgabe</h3>
+            <p>Hintergrund-GPS (Foreground Service), Ausreißerfilter, Map-Matching, automatische Neuberechnung mit identischem Profil und deutsche Sprachansagen.</p>
+          </div>
+          <div class="feature-item">
+            <h3>DSGVO &amp; Offline-Route</h3>
+            <p>Alle Fahrzeugprofile, Favoriten und die aktive Route inkl. Abbiegehinweisen werden lokal gespeichert. Keine Standort-Logs auf Servern, kein Tracking.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Pflicht-Quellenangaben</h2>
+        <div class="attributions">
+          <span>• Kartendaten: © OpenStreetMap-Mitwirkende (ODbL)</span>
+          <span>• Vektorkarten: OpenFreeMap (openfreemap.org)</span>
+          <span>• 3D-Geländedaten: Mapterhorn (mapterhorn.com)</span>
+          <span>• Karten-Engine: MapLibre GL JS (BSD-3-Clause)</span>
+          <span>• Routing: Valhalla Routing Engine (MIT)</span>
+          <span>• Suche: Photon Geocoder by Komoot (Apache-2.0)</span>
+          <span>• Lkw-POIs: Overpass API / OpenStreetMap</span>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Cyber Maps X™ · Open-Data-Navigation für Pkw &amp; Lkw · Keine Werbung, kein Tracking, keine Abos.
+    </footer>
+  </div>
+
+  <script>
+    (async function () {
+      try {
+        const res = await fetch('./version.json', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.version) document.getElementById('meta-version').textContent = 'v' + data.version;
+        if (data.sizeMb) document.getElementById('meta-size').textContent = 'ca. ' + data.sizeMb + ' MB';
+        if (data.buildDate) document.getElementById('meta-date').textContent = data.buildDate;
+        if (data.sha256) {
+          document.getElementById('meta-sha').textContent = 'SHA-256: ' + data.sha256;
+        }
+        if (data.repo) {
+          const releaseUrl = 'https://github.com/' + data.repo + '/releases';
+          document.getElementById('release-link').href = releaseUrl;
+        }
+      } catch (e) {
+        // Lokal ohne version.json bleiben die Standardtexte sichtbar.
+      }
+    })();
+  </script>
+</body>
+</html>

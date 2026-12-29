@@ -1,0 +1,6 @@
+{
+  "name": "Cyber Maps X",
+  "description": "3D-Navigation für Pkw und Lkw auf Deutsch – ohne Werbung, Tracking oder Abos. Mit Valhalla-Lkw-Routing, OpenFreeMap, Mapterhorn-Gelände, Offline-Route und DSGVO-lokaler Speicherung.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
